@@ -97,6 +97,10 @@ Requires Node.js (current LTS) and MongoDB.
 
 ## Testing
 
+Upgraded React Router, Vitest and jsdom to fix `npm audit` findings. The frontend test and production build passed, with 0 vulnerabilities.
+
+
+
 Run `npm test` in `backend` (needs local MongoDB) and in `frontend`. Results: [Testing report](docs/Testing_Report.md).
 
 ## Screenshots
@@ -127,6 +131,7 @@ Run `npm test` in `backend` (needs local MongoDB) and in `frontend`. Results: [T
 - Recommendations use fixed rules
 - No live demo
 
+- The production build shows a warning for a JavaScript bundle larger than 500 kB
 ## Future enhancements
 
 Reminders, recurring tasks, pagination, deployment.
