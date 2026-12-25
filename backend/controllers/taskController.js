@@ -23,7 +23,9 @@ exports.list = async (req, res) => {
   if (search) filter.title = { $regex: String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
   if (from || to) filter.dueDate = { ...(from && { $gte: from }), ...(to && { $lte: to }) };
   const tasks = await Task.find(filter).sort({ dueDate: 1 });
-  if (sort === 'priority') tasks.sort((a, b) => RANK[b.priority] - RANK[a.priority]);
+  // Open tasks first, completed last. Ties keep the deadline order.
+  const done = (t) => Number(t.status === 'completed');
+  tasks.sort((a, b) => done(a) - done(b) || (sort === 'priority' ? RANK[b.priority] - RANK[a.priority] : 0));
   res.json({ success: true, data: tasks });
 };
 exports.getOne = async (req, res) => send(res, await Task.findOne(own(req)));

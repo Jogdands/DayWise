@@ -1,55 +1,68 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, CalendarDays, CheckCircle2, Circle, Clock, ListTodo, Percent } from 'lucide-react';
+import { AlertTriangle, CalendarDays, CheckCircle2, Clock, Hourglass, ListTodo } from 'lucide-react';
 import api, { errorText } from '../services/api';
 import StatCard from '../components/StatCard';
 import Loading from '../components/Loading';
+import Recommendation from '../components/Recommendation';
 
 export default function Dashboard() {
   const [tasks, setTasks] = useState(null);
+  const [view, setView] = useState('Incomplete');
   const [error, setError] = useState('');
-  useEffect(() => {
-    api.get('/tasks').then((r) => setTasks(r.data.data)).catch((e) => setError(errorText(e)));
-  }, []);
+  const [version, setVersion] = useState(0); // refreshes the recommendation
+  const load = () => api.get('/tasks').then((r) => setTasks(r.data.data)).catch((e) => setError(errorText(e)));
+  useEffect(() => { load(); }, []);
+
   if (error) return <p className="error">{error}</p>;
   if (!tasks) return <Loading />;
 
   const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
   const day = (t) => t.dueDate.slice(0, 10);
   const open = tasks.filter((t) => t.status !== 'completed');
-  const todays = tasks.filter((t) => day(t) === today);
-  const done = todays.filter((t) => t.status === 'completed').length;
-  const stats = [
-    [ListTodo, 'Total', tasks.length],
-    [CheckCircle2, 'Completed', tasks.length - open.length],
-    [Circle, 'Pending', tasks.filter((t) => t.status === 'pending').length],
-    [Clock, 'In progress', tasks.filter((t) => t.status === 'in-progress').length],
-    [AlertTriangle, 'Overdue', open.filter((t) => day(t) < today).length],
-    [CalendarDays, 'Due today', todays.length],
-    [Percent, 'Done today', todays.length ? `${Math.round((done / todays.length) * 100)}%` : '–'],
-  ];
-  const upcoming = open.filter((t) => day(t) >= today).slice(0, 5);
-  const recent = [...tasks].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5);
-  const list = (title, items) => (
-    <section className="card">
-      <h2>{title}</h2>
-      {items.length ? items.map((t) => (
-        <p className="row" key={t._id}><span>{t.title}</span><small>due {day(t)}</small></p>
-      )) : <p>Nothing here yet.</p>}
-    </section>
-  );
+  const views = {
+    'Incomplete': [Hourglass, open],
+    'Overdue': [AlertTriangle, open.filter((t) => day(t) < today)],
+    'Due today': [CalendarDays, open.filter((t) => day(t) === today)],
+    'In progress': [Clock, open.filter((t) => t.status === 'in-progress')],
+    'Completed': [CheckCircle2, tasks.filter((t) => t.status === 'completed')],
+    'All tasks': [ListTodo, tasks],
+  };
+  const items = views[view][1];
+  const percent = tasks.length ? Math.round(((tasks.length - open.length) / tasks.length) * 100) : 0;
+
+  const complete = async (id) => {
+    try {
+      await api.patch(`/tasks/${id}/status`, { status: 'completed' });
+      await load();
+      setVersion((v) => v + 1);
+    } catch (e) { setError(errorText(e)); }
+  };
 
   return (
     <>
       <h1>Dashboard</h1>
-      {!tasks.length && <p><Link to="/tasks">Add your first task</Link></p>}
+      <p><progress value={percent} max="100" /> {percent}% of all tasks completed</p>
+      <Recommendation key={version} />
       <div className="stats">
-        {stats.map(([icon, label, value]) => <StatCard key={label} icon={icon} label={label} value={value} />)}
+        {Object.entries(views).map(([label, [icon, list]]) => (
+          <StatCard key={label} icon={icon} label={label} value={list.length} active={view === label} onClick={() => setView(label)} />
+        ))}
       </div>
-      <div className="two">
-        {list('Upcoming deadlines', upcoming)}
-        {list('Recent tasks', recent)}
-      </div>
+      <section className="card">
+        <h2>{view} ({items.length})</h2>
+        {!items.length && <p>No tasks here. <Link to="/tasks">Go to Tasks</Link></p>}
+        {items.map((t) => (
+          <p className="row" key={t._id}>
+            <span>{t.title} <small className={`tag ${t.status !== 'completed' && day(t) < today ? 'late' : ''}`}>
+              {t.status === 'completed' ? 'completed' : day(t) < today ? 'overdue' : t.status}
+            </small></span>
+            <span><small>due {day(t)}</small>
+              {t.status !== 'completed' && <button className="secondary" onClick={() => complete(t._id)}>Mark completed</button>}
+            </span>
+          </p>
+        ))}
+      </section>
     </>
   );
 }

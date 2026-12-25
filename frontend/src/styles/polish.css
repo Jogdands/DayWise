@@ -1,7 +1,32 @@
-nav a{display:flex;align-items:center;gap:10px}
-.page{max-width:1100px;margin:0 auto;width:100%;min-width:0}
-.card{box-shadow:0 2px 8px rgba(24,33,61,.06)}
-h1{margin-top:0} h2{font-size:1.15rem;margin:0 0 8px}
-.stat svg{color:#4046c7}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
-.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eceef6;padding-bottom:6px}
+/* Selectors are more specific than global.css, so these win whatever the load order */
+html body{background:#f6f7fb}
+h1{margin:0 0 12px;font-size:1.6rem} h2{font-size:1.05rem;margin:0 0 6px}
+.shell nav{background:#fff;border-right:1px solid #dfe2ee;width:200px;flex-shrink:0;position:sticky;top:0;height:100vh;padding:16px 12px;gap:4px}
+.shell nav strong{font-size:1.25rem;color:#4046c7;margin:0 8px 8px}
+.shell nav a{display:flex;align-items:center;gap:10px;color:#18213d;padding:8px 10px;border-radius:8px}
+.shell nav a:hover{background:#f0f1fc}
+.shell nav a.active{background:#e9eafd;color:#3237a8;font-weight:600}
+.shell nav span{margin:12px 8px 0;font-weight:600}
+.shell .page{max-width:1200px;margin:0;padding:20px 24px;min-width:0}
+.page .card{margin:8px 0;padding:14px 16px;border-radius:10px}
+.page .card p{margin:4px 0}
+.page .card.hero{background:#eef0fe;border-left:4px solid #4046c7}
+.page .stats{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.page .stats .card{margin:0}
+.stat svg{color:#4046c7;display:block}
+.stat:nth-child(2) svg{color:#2f7d4f} .stat:nth-child(5) svg{color:#b42318}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px}
+.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eceef6;padding-bottom:4px}
+.page .filters{margin:6px 0}
+.page article h2{font-size:1.05rem}
+progress{accent-color:#4046c7}
+form.card.auth{max-width:400px;margin:8vh auto;padding:28px}
+form.card.auth button{width:100%;margin:12px 0 8px}
+@media(max-width:640px){.shell nav{width:auto;height:auto;position:static} .shell .page{padding:12px}}
+.page .stats button.card{color:#18213d;text-align:left;font-weight:400;margin:0}
+.page .stats button.card b{display:block}
+.page .stats button.card.active{border-color:#4046c7;background:#eef0fe}
+.row{align-items:center;flex-wrap:wrap}
+.row button{margin:0 0 0 8px;padding:4px 10px}
+.tag{background:#eceef6;border-radius:99px;padding:1px 8px}
+.tag.late{background:#fdecea;color:#b42318}

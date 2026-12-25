@@ -1,9 +1,9 @@
-export default function StatCard({ icon: Icon, label, value }) {
+export default function StatCard({ icon: Icon, label, value, active, onClick }) {
   return (
-    <div className="card stat">
+    <button type="button" className={`card stat${active ? ' active' : ''}`} aria-pressed={active} onClick={onClick}>
       <Icon size={20} aria-hidden="true" />
       <b>{value}</b>
       {label}
-    </div>
+    </button>
   );
 }

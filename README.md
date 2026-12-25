@@ -13,16 +13,18 @@ Organise and prioritise tasks, track deadlines, avoid overload, break down large
 ## Features
 
 - Register, log in, log out; each user sees only their own tasks
-- Add, edit, delete, complete, search, filter and sort tasks
+- Add, edit, delete, complete, search, filter and sort tasks, with open tasks listed first
 - Subtasks with automatic progress
-- Dashboard with task counts, upcoming and recent tasks, weekly chart
+- Dashboard with clickable task counts, upcoming and recent tasks, today's completion and a weekly chart
 - Rule-based priority recommendation (not a trained AI model)
 - Daily planner, workload warning and manual rescheduling
 - Missed deadline recovery and analytics charts
 
 ## Technology
 
-React, Vite, React Router, Axios, Recharts, CSS; Node.js, Express, MongoDB, Mongoose, JWT, bcryptjs, express-validator; node:test, Supertest, Vitest, React Testing Library.
+- **Frontend:** React, Vite, React Router, Axios, Recharts, Lucide React, CSS
+- **Backend:** Node.js, Express, MongoDB, Mongoose, JWT, bcryptjs, express-validator
+- **Testing:** node:test, Supertest, Vitest, React Testing Library
 
 ## Architecture
 
@@ -45,8 +47,10 @@ DayWise/
 │   ├── models/
 │   ├── routes/
 │   ├── services/
+│   ├── tests/
 │   ├── validators/
-│   └── tests/
+│   ├── app.js
+│   └── server.js
 ├── frontend/
 │   └── src/
 │       ├── components/
@@ -57,19 +61,15 @@ DayWise/
 │       ├── styles/
 │       └── tests/
 └── docs/
+    ├── screenshots/
     ├── API_Documentation.md
-    ├── Testing_Report.md
     ├── Code0_Activities.md
-    └── screenshots/
-        ├── login.jpeg
-        ├── dashboard.jpeg
-        ├── tasks.jpeg
-        ├── daily planner.jpeg
-        ├── analytics.jpeg
-        └── profile.jpeg
+    └── Testing_Report.md
 ```
 
 ## Database design
+
+MongoDB stores two collections, accessed through Mongoose.
 
 - **User:** name, email (unique), password (hash), availableHoursPerDay, timestamps
 - **Task:** userId, title, description, category, priority, importance, status, dueDate, estimatedDuration, subtasks, completedAt, timestamps. Indexed on userId and dueDate.
@@ -80,7 +80,7 @@ See [API documentation](docs/API_Documentation.md).
 
 ## Setup
 
-Requires Node.js (current LTS) and MongoDB.
+Requires Node.js (current LTS) and MongoDB (local or a connection string).
 
 1. In `backend`: copy `.env.example` to `.env`, set `MONGO_URI` (for example `mongodb://127.0.0.1:27017/daywise`) and a long random `JWT_SECRET`.
 2. Run `npm install`, then `npm run dev` (port 5000).
@@ -97,11 +97,9 @@ Requires Node.js (current LTS) and MongoDB.
 
 ## Testing
 
-Upgraded React Router, Vitest and jsdom to fix `npm audit` findings. The frontend test and production build passed, with 0 vulnerabilities.
+Run `npm test` in `backend` (needs local MongoDB) and in `frontend`. There are 12 backend tests and 1 frontend test. Results: [Testing report](docs/Testing_Report.md).
 
-
-
-Run `npm test` in `backend` (needs local MongoDB) and in `frontend`. Results: [Testing report](docs/Testing_Report.md).
+Vulnerable dependencies reported by `npm audit` were upgraded (Mongoose, React Router, Vitest and jsdom).
 
 ## Screenshots
 
@@ -114,8 +112,8 @@ Run `npm test` in `backend` (needs local MongoDB) and in `frontend`. Results: [T
 ### Tasks
 ![Tasks](docs/screenshots/tasks.jpeg)
 
-### Daily Planner
-![Daily Planner](docs/screenshots/daily%20planner.jpeg)
+### Daily planner
+![Daily planner](docs/screenshots/daily%20planner.jpeg)
 
 ### Analytics
 ![Analytics](docs/screenshots/analytics.jpeg)
@@ -129,21 +127,22 @@ Run `npm test` in `backend` (needs local MongoDB) and in `frontend`. Results: [T
 - Login token is kept in localStorage
 - Category filter needs an exact match
 - Recommendations use fixed rules
+- The frontend test covers only the registration form
+- The production build shows a warning for a JavaScript bundle larger than 500 kB
 - No live demo
 
-- The production build shows a warning for a JavaScript bundle larger than 500 kB
 ## Future enhancements
 
-Reminders, recurring tasks, pagination, deployment.
+Reminders, recurring tasks, pagination and deployment.
 
 ## AI-assisted development
 
-Claude was used as an AI coding assistant during development. Three Code0 activities were completed:
+Claude generated the initial code, tests, documentation and later interface updates. I set up and ran the project, tested it, and upgraded vulnerable dependencies with Claude's guidance.
 
-1. Reviewed the authentication implementation.
-2. Extracted the task card into a reusable `TaskCard` component without changing behaviour or styling.
-3. Added a backend test for the overdue tasks API to verify that pending overdue tasks are returned and completed tasks are excluded.
+I used Code0 for three activities:
 
-Generated changes were reviewed and tested. Task card actions were also manually verified.
+1. Reviewing the authentication implementation.
+2. Moving the task card into a reusable `TaskCard` component.
+3. Adding a backend test for the overdue tasks API.
 
-Code0 activities: [docs/Code0_Activities.md](docs/Code0_Activities.md)
+Details: [Code0 activities](docs/Code0_Activities.md)

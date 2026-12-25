@@ -6,7 +6,7 @@ export default function Recommendation({ date }) {
   if (!data?.length) return null;
   const { task, suggestedPriority, explanation } = data[0];
   return (
-    <section className="card">
+    <section className="card hero">
       <h2>Do this first: {task.title}</h2>
       <p>Suggested priority: {suggestedPriority}. {explanation}</p>
       <small>Rule-based recommendation</small>

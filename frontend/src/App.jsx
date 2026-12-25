@@ -7,7 +7,6 @@ import Tasks from './pages/Tasks';
 import Planner from './pages/Planner';
 import Analytics from './pages/Analytics';
 import Profile from './pages/Profile';
-import Recommendation from './components/Recommendation';
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -22,7 +21,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<DashboardLayout />}>
-        <Route path="/" element={<><Dashboard /><Recommendation /><Analytics weeklyOnly /></>} />
+        <Route path="/" element={<><Dashboard /><Analytics weeklyOnly /></>} />
         <Route path="/tasks" element={<Tasks />} />
         <Route path="/planner" element={<Planner />} />
         <Route path="/analytics" element={<Analytics />} />
