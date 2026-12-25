@@ -101,6 +101,10 @@ Run `npm test` in `backend` (needs local MongoDB) and in `frontend`. There are 1
 
 Vulnerable dependencies reported by `npm audit` were upgraded (Mongoose, React Router, Vitest and jsdom).
 
+## Demo video
+
+[Watch the DayWise demo]https://drive.google.com/file/d/1StJXsLv4wy345qM-CkCBTMAWiio4Ftp7/view?usp=sharing
+
 ## Screenshots
 
 ### Login
