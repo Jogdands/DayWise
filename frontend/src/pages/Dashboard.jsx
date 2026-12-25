@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, CalendarDays, CheckCircle2, Clock, Hourglass, ListTodo } from 'lucide-react';
+import { AlertTriangle, CalendarClock, CalendarDays, CheckCircle2, Circle, Clock, History, Hourglass, ListTodo } from 'lucide-react';
 import api, { errorText } from '../services/api';
 import StatCard from '../components/StatCard';
 import Loading from '../components/Loading';
@@ -20,16 +20,22 @@ export default function Dashboard() {
   const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
   const day = (t) => t.dueDate.slice(0, 10);
   const open = tasks.filter((t) => t.status !== 'completed');
+  const todays = tasks.filter((t) => day(t) === today);
+  // Order matters: polish.css colours the 2nd card green and the 5th red
   const views = {
     'Incomplete': [Hourglass, open],
-    'Overdue': [AlertTriangle, open.filter((t) => day(t) < today)],
-    'Due today': [CalendarDays, open.filter((t) => day(t) === today)],
-    'In progress': [Clock, open.filter((t) => t.status === 'in-progress')],
     'Completed': [CheckCircle2, tasks.filter((t) => t.status === 'completed')],
+    'Pending': [Circle, open.filter((t) => t.status === 'pending')],
+    'In progress': [Clock, open.filter((t) => t.status === 'in-progress')],
+    'Overdue': [AlertTriangle, open.filter((t) => day(t) < today)],
+    'Due today': [CalendarDays, todays.filter((t) => t.status !== 'completed')],
+    'Upcoming': [CalendarClock, open.filter((t) => day(t) > today)],
+    'Recent': [History, [...tasks].sort((x, y) => y.createdAt.localeCompare(x.createdAt)).slice(0, 5)],
     'All tasks': [ListTodo, tasks],
   };
   const items = views[view][1];
-  const percent = tasks.length ? Math.round(((tasks.length - open.length) / tasks.length) * 100) : 0;
+  const done = todays.filter((t) => t.status === 'completed').length;
+  const percent = todays.length ? Math.round((done / todays.length) * 100) : 0;
 
   const complete = async (id) => {
     try {
@@ -42,7 +48,9 @@ export default function Dashboard() {
   return (
     <>
       <h1>Dashboard</h1>
-      <p><progress value={percent} max="100" /> {percent}% of all tasks completed</p>
+      <p>{todays.length
+        ? <><progress value={percent} max="100" /> {percent}% of today’s tasks completed</>
+        : 'No tasks due today.'}</p>
       <Recommendation key={version} />
       <div className="stats">
         {Object.entries(views).map(([label, [icon, list]]) => (
